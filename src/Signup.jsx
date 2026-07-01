@@ -50,7 +50,7 @@ export default function Signup(){
         
         console.log(formData)
         
-        axios.post("http://localhost:8080/save",formData)
+        axios.post("https://rd-system-backend-apsi.onrender.com/save",formData)
         .then(res=>{
           alert("Registration Sucess........")
           console.log(res.data)

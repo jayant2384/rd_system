@@ -52,7 +52,7 @@ export default function Dashboard() {
     };
     const handleSavePassbook = () => {
 
-        axios.post("http://localhost:8080/psave", passbook)
+        axios.post("https://rd-system-backend-apsi.onrender.com/psave", passbook)
             .then(res => {
 
                 alert("Passbook Entry Saved Successfully");
@@ -80,7 +80,7 @@ export default function Dashboard() {
     const [entries, setEntries] = useState([]);
 
     const handleViewEntries = (rid) => {
-        axios.get("http://localhost:8080/puser/" + rid)
+        axios.get("https://rd-system-backend-apsi.onrender.com/puser/" + rid)
             .then(res => {
 
                 setEntries(res.data);
@@ -101,13 +101,13 @@ export default function Dashboard() {
     const [show, setShow] = useState(false);
 
     const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
+    // const handleShow = () => setShow(true);
 
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
     const handleDelete = (rid) => {
 
-        axios.delete("http://localhost:8080/del/" + rid)
+        axios.delete("https://rd-system-backend-apsi.onrender.com/del/" + rid)
             .then(res => {
                 alert("Deleted Record Successfully !!! ")
                 rduser();
@@ -115,7 +115,7 @@ export default function Dashboard() {
             })
     }
     const rduser = () => {
-        axios.get("http://localhost:8080/rduser")
+        axios.get("https://rd-system-backend-apsi.onrender.com/rduser")
             .then(res => {
                 setUsers(res.data);
             })
@@ -151,7 +151,7 @@ export default function Dashboard() {
         setShow(true);
     };
     const handleUpdate = () => {
-        axios.put("http://localhost:8080/updt", updateData)
+        axios.put("https://rd-system-backend-apsi.onrender.com/updt", updateData)
             .then(res => {
                 alert("Updated Successfully")
                 setShow(false)
