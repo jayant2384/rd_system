@@ -12,6 +12,9 @@ import Modal from 'react-bootstrap/Modal';
 import Form from 'react-bootstrap/Form';
 
 export default function Dashboard() {
+    const [loading, setLoading] = useState(true);
+
+
     const [showPassbook, setShowPassbook] = useState(false);
     const [passbook, setPassbook] = useState({
         rid: "",
@@ -82,7 +85,7 @@ export default function Dashboard() {
     const handleViewEntries = (rid) => {
         axios.get("https://rd-system-backend-apsi.onrender.com/puser/" + rid)
             .then(res => {
-
+                console.log(res.data)
                 setEntries(res.data);
 
                 setUserDetails({
@@ -114,15 +117,59 @@ export default function Dashboard() {
                 console.log(res.data)
             })
     }
-    const rduser = () => {
-        axios.get("https://rd-system-backend-apsi.onrender.com/rduser")
+    // const rduser = () => {
+    //     axios.get("https://rd-system-backend-apsi.onrender.com/rduser")
+    //         .then(res => {
+    //             setUsers(res.data);
+    //         })
+    //         .catch(err => {
+    //             console.log(err);
+    //         });
+    // }
+
+    const rduser = async (retry = 3) => {
+        try {
+
+            const res = await axios.get(
+                "https://rd-system-backend-apsi.onrender.com/rduser",
+                {
+                    timeout: 60000
+                }
+            );
+
+            setUsers(res.data);
+            setLoading(false);
+
+        } catch (err) {
+
+            if (retry > 0) {
+
+                console.log(`Server sleeping... Retrying (${retry} left)`);
+
+                setTimeout(() => {
+                    rduser(retry - 1);
+                }, 5000);
+
+            } else {
+
+                console.error(err);
+                setLoading(false);
+
+            }
+
+        }
+    };
+    const [fineAmount, setFineAmount] = useState(0);
+    const psuser = () => {
+        axios.get("https://rd-system-backend-apsi.onrender.com/passbook_dtl")
             .then(res => {
-                setUsers(res.data);
+                setFineAmount(res.data);
             })
             .catch(err => {
                 console.log(err);
             });
     }
+
     const [updateData, setUpdateData] = useState({
         rid: "",
         name: "",
@@ -159,10 +206,39 @@ export default function Dashboard() {
                 rduser();
             })
     };
+    
     useEffect(() => {
         rduser();
+        psuser();
     }, []);
+    if (loading) {
+        return (
+            <div
+                className="d-flex flex-column justify-content-center align-items-center bg-light"
+                style={{ height: "100vh" }}
+            >
+                <div
+                    className="spinner-border text-warning"
+                    style={{
+                        width: "5rem",
+                        height: "5rem"
+                    }}
+                />
 
+                <h2 className="mt-4 fw-bold text-primary">
+                    Umang Fine Investment Solutions
+                </h2>
+
+                <p className="text-muted mt-2">
+                    Please wait while we wake up the server...
+                </p>
+
+                <p className="text-secondary">
+                    First visit may take up to minute.
+                </p>
+            </div>
+        );
+    }
     return (
         <>
             <Modal
@@ -614,15 +690,20 @@ export default function Dashboard() {
                             <img
                                 src={logo}
                                 alt="Logo"
-                                style={{
-                                    width: "70px",
-                                    height: "70px",
-                                    marginRight: "10px"
-                                }}
+                                width="60"
+                                height="60"
+                                className="me-2"
                             />
-                            <span className="fw-bold fs-1" style={{ color: "#ffc107" }}>
-                                Umang Fine Investment Solution
-                            </span>
+
+                            <div>
+                                <h4 className="mb-0 fw-bold text-warning d-none d-md-block">
+                                    Umang Fine Investment Solution
+                                </h4>
+
+                                <h6 className="mb-0 fw-bold text-warning d-md-none">
+                                    Umang Fine Investment Solution
+                                </h6>
+                            </div>
                         </Navbar.Brand>
 
                         <Nav className="ms-auto">
@@ -674,8 +755,19 @@ export default function Dashboard() {
                                         </Card.Body>
                                     </Card>
                                 </Col>
+                                <Col md={4}>
+                                    <Card bg="warning" text="white">
+                                        <Card.Body>
+                                            <h5>Total Fine Amount</h5>
+                                            <h2>
+                                                ₹ {fineAmount}
+                                            </h2>
+                                        </Card.Body>
+                                    </Card>
+                                </Col>
                             </Row>
                             <Table
+                                responsive
                                 striped
                                 bordered
                                 hover
@@ -732,13 +824,13 @@ export default function Dashboard() {
                                                 {u.agree ? "✅" : "❌"}
                                             </td>
                                             <td>
-                                                <div className="d-flex gap-2 justify-content-center">
+                                                <div className="d-flex flex-wrap gap-2 justify-content-center">
                                                     <Button variant="warning" onClick={() => handleEdit(u)}><GrUpdate /></Button>
                                                     <Button variant="danger" onClick={() => handleDelete(u.rid)}><FaTrashAlt /></Button>
                                                 </div>
                                             </td>
                                             <td>
-                                                <div className="d-flex gap-2 justify-content-center">
+                                                <div className="d-flex flex-wrap gap-2 justify-content-center">
                                                     <Button variant="success" onClick={() => handlePassbookShow(u)}><BiSolidBookAdd /></Button>
                                                     <Button variant="info" onClick={() => handleViewEntries(u.rid)}><IoEyeSharp /></Button>
                                                 </div>
@@ -756,7 +848,7 @@ export default function Dashboard() {
                     </Card.Body>
 
                 </Card>
-                <Container fluid className="my-5 px-5">
+                <Container fluid className="my-5 px-2 px-md-5">
 
                     <Card className="shadow-lg border-0">
 
