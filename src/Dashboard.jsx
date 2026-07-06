@@ -116,6 +116,12 @@ export default function Dashboard() {
                 rduser();
                 console.log(res.data)
             })
+        axios.delete("https://rd-system-backend-apsi.onrender.com/psbkdlt/"+rid)
+        .then(res=>{
+            console.log(res.data)
+            psuser();
+        })
+        
     }
     // const rduser = () => {
     //     axios.get("https://rd-system-backend-apsi.onrender.com/rduser")
